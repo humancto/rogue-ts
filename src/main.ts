@@ -35,6 +35,8 @@ import {
   roll,
   index,
   createInitialState,
+  setSeed,
+  getSeed,
 } from "./core/types";
 
 import { GameRenderer } from "./ui/renderer";
@@ -1283,6 +1285,55 @@ function searchAround(state: GameState): void {
 }
 
 // ---------------------------------------------------------------------------
+// Seed Parsing
+// ---------------------------------------------------------------------------
+
+/** Simple hash of a string to produce a numeric seed */
+function hashString(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    hash = ((hash << 5) - hash + ch) | 0;
+  }
+  return hash >>> 0; // ensure unsigned 32-bit
+}
+
+/** Get today's date as YYYY-MM-DD string */
+function todayString(): string {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/** Parse the URL hash to determine the RNG seed.
+ *  - #seed=12345       -> use 12345
+ *  - #daily            -> hash of today's date string
+ *  - #daily=2026-02-12 -> hash of that date string
+ *  - (no hash)         -> Date.now()
+ */
+function parseSeedFromHash(): number {
+  const hash = window.location.hash.replace(/^#/, "");
+  if (!hash) {
+    return Date.now();
+  }
+
+  if (hash.startsWith("seed=")) {
+    const val = parseInt(hash.substring(5), 10);
+    if (!isNaN(val)) return val >>> 0;
+    return Date.now();
+  }
+
+  if (hash === "daily" || hash.startsWith("daily=")) {
+    const dateStr = hash.includes("=") ? hash.substring(6) : todayString();
+    return hashString(dateStr);
+  }
+
+  return Date.now();
+}
+
+// ---------------------------------------------------------------------------
 // Main Game Class
 // ---------------------------------------------------------------------------
 
@@ -1295,6 +1346,7 @@ class RogueGame {
   private messageQueue: string[] = [];
   private currentMsgIndex: number = 0;
   private turnCount: number = 0;
+  private currentSeed: number = 0;
 
   constructor() {
     const canvas = document.getElementById("game") as HTMLCanvasElement;
@@ -1795,6 +1847,14 @@ class RogueGame {
 
   /** Start a new game */
   private startNewGame(): void {
+    // Parse seed from URL hash before any RNG usage
+    const seed = parseSeedFromHash();
+    this.currentSeed = seed;
+    setSeed(seed);
+
+    // Update URL hash so players can share the seed
+    window.location.hash = `seed=${seed}`;
+
     this.state = createInitialState();
     this.mode = "playing";
     this.turnCount = 0;

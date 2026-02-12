@@ -313,10 +313,33 @@ export interface DelayedAction {
 // Utility Functions
 // ---------------------------------------------------------------------------
 
+/** Seedable PRNG state */
+let _seed: number = Date.now();
+let _initialSeed: number = _seed;
+
+/** Mulberry32 seeded PRNG - returns a float in [0, 1) */
+function mulberry32(): number {
+  let t = (_seed += 0x6d2b79f5);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/** Set the RNG seed */
+export function setSeed(seed: number): void {
+  _seed = seed;
+  _initialSeed = seed;
+}
+
+/** Get the initial seed that was set (for display/sharing) */
+export function getSeed(): number {
+  return _initialSeed;
+}
+
 /** Returns a random integer in [0, range) */
 export function rnd(range: number): number {
   if (range <= 0) return 0;
-  return Math.floor(Math.random() * range);
+  return Math.floor(mulberry32() * range);
 }
 
 /** Roll n dice of s sides and sum the results */

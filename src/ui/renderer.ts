@@ -12,6 +12,7 @@ import {
   MapFlag,
   TileChar,
   index,
+  getSeed,
 } from "../core/types";
 
 // ---------------------------------------------------------------------------
@@ -282,12 +283,18 @@ export class GameRenderer {
             ? "Faint"
             : "";
 
-    const status =
+    const leftStatus =
       `Level: ${dlvl}  Gold: ${gold}  Hp: ${hp}(${maxhp})` +
       `  Str: ${str}  Ac: ${ac}  Exp: ${lvl}/${exp}` +
       (hungerStr ? `  ${hungerStr}` : "");
 
-    this.renderStatus(status);
+    const seedStr = `Seed: ${getSeed()}`;
+
+    // Pad the left status and place seed info at the right end
+    const padding = Math.max(1, this.cols - leftStatus.length - seedStr.length);
+    const status = leftStatus + " ".repeat(padding) + seedStr;
+
+    this.renderStatus(status.substring(0, this.cols));
   }
 
   /**

@@ -1,14 +1,10 @@
 # Rogue-TS
 
-A faithful TypeScript port of the classic **Rogue** (1980) dungeon crawler, playable directly in your browser.
+### [Play Now](https://humancto.github.io/rogue-ts/) | [Daily Challenge](https://humancto.github.io/rogue-ts/#daily)
 
-This project is a line-by-line port of the [original C Rogue source code](https://github.com/Davidslv/rogue) — every monster stat, item property, dungeon generation algorithm, and game mechanic has been preserved from the 1980 Unix original. The only change is the platform: `curses` has been replaced with an HTML5 Canvas renderer.
+A faithful TypeScript port of the classic **Rogue** (1980) dungeon crawler, playable directly in your browser. Every monster stat, item property, dungeon generation algorithm, and game mechanic preserved from the original C source. The only change is the platform: `curses` replaced with HTML5 Canvas.
 
-![Title Screen](screenshots/title-screen.png)
-
-![Gameplay](screenshots/gameplay.png)
-
-![Help Screen](screenshots/help-screen.png)
+![Gameplay](screenshots/gameplay.gif)
 
 ## Features
 
@@ -24,30 +20,46 @@ Everything from the original Rogue, running natively in the browser:
 - **Fog of war** — rooms light up when entered, corridors reveal as you explore
 - **Daemon/fuse system** — timed effects for confusion, haste, blindness, hallucination
 - **Amulet of Yendor** — descend to level 26+, find it, and escape back to the surface to win
-- **~12,000 lines** of TypeScript, ported from the original C
+- **Seedable RNG** — share runs via URL, compete on daily challenges
+
+## Shareable Seeds
+
+Every run gets a unique seed displayed in the status bar. Share your exact dungeon with friends:
+
+```
+https://humancto.github.io/rogue-ts/#seed=12345
+```
+
+**Daily Challenge** — everyone gets the same dungeon for the day:
+
+```
+https://humancto.github.io/rogue-ts/#daily
+```
+
+Or pick a specific date:
+
+```
+https://humancto.github.io/rogue-ts/#daily=2026-02-12
+```
 
 ## Getting Started
 
-### Prerequisites
+### Play Online
 
-- [Node.js](https://nodejs.org/) (v18 or later)
-- npm (comes with Node.js)
+**[https://humancto.github.io/rogue-ts/](https://humancto.github.io/rogue-ts/)**
 
-### Installation
+No install needed.
+
+### Run Locally
 
 ```bash
 git clone https://github.com/humancto/rogue-ts.git
 cd rogue-ts
 npm install
-```
-
-### Run in Browser
-
-```bash
 npm run dev
 ```
 
-Opens automatically at [http://localhost:3000](http://localhost:3000).
+Opens at [http://localhost:3000](http://localhost:3000).
 
 ### Build for Production
 
@@ -55,7 +67,13 @@ Opens automatically at [http://localhost:3000](http://localhost:3000).
 npm run build
 ```
 
-Output goes to `dist/` — serve it with any static file server.
+### Run Tests
+
+```bash
+npm test
+```
+
+36 tests covering monster data tables, combat math, damage parsing, and RNG determinism.
 
 ## Controls
 
@@ -96,35 +114,26 @@ Hold `Shift` + movement key (e.g., `H`, `J`, `K`, `L`) to run in that direction 
 | `?` | Help screen                   |
 | `Q` | Quit game                     |
 
-## Project Structure
+## Credibility
 
-```
-rogue-ts/
-├── index.html              # Entry point
-├── src/
-│   ├── main.ts             # Game class, state machine, keyboard handling
-│   ├── core/
-│   │   └── types.ts        # All types, enums, interfaces, constants, data tables
-│   ├── dungeon/
-│   │   └── dungeon.ts      # Procedural dungeon generation
-│   ├── entities/
-│   │   ├── monsters.ts     # Monster creation, AI, pathfinding
-│   │   └── combat.ts       # Attack rolls, damage, special effects
-│   ├── items/
-│   │   └── items.ts        # All item logic (potions, scrolls, wands, etc.)
-│   ├── systems/
-│   │   ├── commands.ts     # Command processor, vision, traps, room management
-│   │   └── daemons.ts      # Daemon/fuse system, hunger, healing, wandering
-│   └── ui/
-│       └── renderer.ts     # Canvas-based terminal renderer
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
+Ported from **Rogue 5.4.4** C source. This is not a "roguelike inspired by" — it is the actual game, re-implemented line-by-line.
 
-## Architecture
+### C Source to TypeScript Module Mapping
 
-The port follows the original C architecture as closely as possible:
+| Original C File(s)                                                                            | TypeScript Module          | Lines       |
+| --------------------------------------------------------------------------------------------- | -------------------------- | ----------- |
+| `rogue.h`, `extern.h`, `extern.c`                                                             | `src/core/types.ts`        | 1,301       |
+| `rooms.c`, `passages.c`, `new_level.c`                                                        | `src/dungeon/dungeon.ts`   | 1,251       |
+| `monsters.c`, `chase.c`                                                                       | `src/entities/monsters.ts` | 920         |
+| `fight.c`, `hit.c`                                                                            | `src/entities/combat.ts`   | 822         |
+| `things.c`, `potions.c`, `scrolls.c`, `sticks.c`, `rings.c`, `pack.c`, `weapons.c`, `armor.c` | `src/items/items.ts`       | 1,722       |
+| `command.c`, `move.c`, `io.c`, `save.c`                                                       | `src/systems/commands.ts`  | 2,889       |
+| `daemon.c`, `daemons.c`, `rip.c`                                                              | `src/systems/daemons.ts`   | 924         |
+| `curses` library                                                                              | `src/ui/renderer.ts`       | 507         |
+| `main.c`                                                                                      | `src/main.ts`              | 1,870       |
+|                                                                                               | **Total**                  | **~12,200** |
+
+### Architecture Mapping
 
 | Original C                      | TypeScript Port                              |
 | ------------------------------- | -------------------------------------------- |
@@ -136,18 +145,27 @@ The port follows the original C architecture as closely as possible:
 | `daemon.c` fuse/daemon system   | `DelayedAction[]` in `daemons.ts`            |
 | Damage strings `"2d4"`          | `"2x4"` format (parsed by `parseDamage()`)   |
 | `ncurses` keyboard input        | Browser `keydown` events                     |
+| `srand()`/`rand()`              | Seedable mulberry32 PRNG                     |
+
+## Screenshots
+
+| Title Screen                           | Gameplay                          | Help                                 |
+| -------------------------------------- | --------------------------------- | ------------------------------------ |
+| ![Title](screenshots/title-screen.png) | ![Game](screenshots/gameplay.png) | ![Help](screenshots/help-screen.png) |
+
+## Tech Stack
+
+- **TypeScript** — strict mode, fully typed
+- **Vite** — dev server and production bundler
+- **Vitest** — 36 unit tests for core game systems
+- **HTML5 Canvas** — pixel-perfect terminal rendering at 80x24 characters
+- **GitHub Pages** — auto-deployed on every push to `main`
 
 ## Original Game
 
 This is a port of the original Rogue by Michael Toy, Glenn Wichman, and Ken Arnold (1980).
 
 Original C source: [https://github.com/Davidslv/rogue](https://github.com/Davidslv/rogue)
-
-## Tech Stack
-
-- **TypeScript** — strict mode, fully typed
-- **Vite** — dev server and production bundler
-- **HTML5 Canvas** — pixel-perfect terminal rendering at 80x24 characters
 
 ## License
 
