@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  base: "/rogue-ts/",
   root: ".",
   build: {
     outDir: "dist",
