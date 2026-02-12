@@ -2,7 +2,7 @@
 
 A faithful TypeScript port of the classic **Rogue** (1980) dungeon crawler, playable directly in your browser.
 
-This project is a line-by-line port of the [original C Rogue source code](https://github.com/humancto/rogue) — every monster stat, item property, dungeon generation algorithm, and game mechanic has been preserved from the 1980 Unix original. The only change is the platform: `curses` has been replaced with an HTML5 Canvas renderer.
+This project is a line-by-line port of the [original C Rogue source code](https://github.com/Davidslv/rogue) — every monster stat, item property, dungeon generation algorithm, and game mechanic has been preserved from the 1980 Unix original. The only change is the platform: `curses` has been replaced with an HTML5 Canvas renderer.
 
 ![Title Screen](screenshots/title-screen.png)
 
@@ -141,7 +141,7 @@ The port follows the original C architecture as closely as possible:
 
 This is a port of the original Rogue by Michael Toy, Glenn Wichman, and Ken Arnold (1980).
 
-Original C source: [https://github.com/humancto/rogue](https://github.com/humancto/rogue)
+Original C source: [https://github.com/Davidslv/rogue](https://github.com/Davidslv/rogue)
 
 ## Tech Stack
 
